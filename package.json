@@ -1,0 +1,14 @@
+{
+  "name": "horizonte",
+  "version": "1.0.0",
+  "description": "Buraco negro em tempo real no navegador: relatividade geral, lente gravitacional e Doppler relativístico em WebGL2 puro.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["black-hole", "webgl2", "raytracing", "general-relativity", "shader", "physics"]
+}

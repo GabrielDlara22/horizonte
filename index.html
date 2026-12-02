@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Horizonte — um buraco negro em tempo real</title>
+  <meta name="description" content="Buraco negro renderizado em tempo real no navegador com relatividade geral: lente gravitacional, disco de acreção e efeito Doppler relativístico. WebGL puro." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+  <canvas id="view" aria-label="Simulação de buraco negro"></canvas>
+
+  <div class="intro" id="intro">
+    <h1>HORIZONTE</h1>
+    <p>Um buraco negro calculado em tempo real, raio de luz por raio de luz.</p>
+    <span class="hint">Arraste para girar · role para aproximar</span>
+  </div>
+
+  <header class="brand ui">
+    <img src="icon.svg" alt="" width="26" height="26" />
+    <div>
+      <strong>HORIZONTE</strong>
+      <small id="stats">iniciando…</small>
+    </div>
+  </header>
+
+  <aside class="panel ui" id="panel">
+    <button class="collapse" id="collapse" title="Recolher painel (H)">⟩</button>
+
+    <section>
+      <h2>Cenas</h2>
+      <div class="presets">
+        <button data-preset="classico">🎬 Clássico</button>
+        <button data-preset="realista">🔭 Realista</button>
+        <button data-preset="topo">🌀 De cima</button>
+        <button data-preset="rasante">✈️ Rasante</button>
+        <button data-preset="sem">📏 Sem gravidade</button>
+        <button data-preset="perto">🕳️ Na borda</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Física</h2>
+      <label class="toggle"><input type="checkbox" id="gravity" checked /><span></span>Lente gravitacional <kbd>G</kbd></label>
+      <label class="range">Desvio Doppler <output id="doppler-out"></output>
+        <input type="range" id="doppler" min="0" max="1" step="0.01" value="0" /></label>
+      <label class="range">Intensificação relativística <output id="beaming-out"></output>
+        <input type="range" id="beaming" min="0" max="1" step="0.01" value="0.35" /></label>
+    </section>
+
+    <section>
+      <h2>Disco de acreção</h2>
+      <label class="toggle"><input type="checkbox" id="show-disk" checked /><span></span>Mostrar disco</label>
+      <label class="range">Temperatura <output id="temp-out"></output>
+        <input type="range" id="temp" min="2500" max="20000" step="100" value="3800" />
+        <div class="temp-bar" aria-hidden="true"></div></label>
+      <label class="range">Brilho <output id="bright-out"></output>
+        <input type="range" id="bright" min="0.2" max="3" step="0.05" value="1.4" /></label>
+      <label class="range">Raio externo <output id="outer-out"></output>
+        <input type="range" id="outer" min="6" max="20" step="0.5" value="13" /></label>
+      <label class="range">Velocidade do tempo <output id="speed-out"></output>
+        <input type="range" id="speed" min="0" max="4" step="0.1" value="1" /></label>
+    </section>
+
+    <section>
+      <h2>Câmera e imagem</h2>
+      <label class="range">Distância <output id="dist-out"></output>
+        <input type="range" id="dist" min="4" max="80" step="0.5" value="26" /></label>
+      <label class="range">Campo de visão <output id="fov-out"></output>
+        <input type="range" id="fov" min="25" max="100" step="1" value="58" /></label>
+      <label class="range">Bloom <output id="bloom-out"></output>
+        <input type="range" id="bloom" min="0" max="2" step="0.05" value="0.7" /></label>
+      <label class="range">Exposição <output id="exposure-out"></output>
+        <input type="range" id="exposure" min="0.3" max="3" step="0.05" value="1.1" /></label>
+      <label class="select">Qualidade
+        <select id="quality">
+          <option value="auto" selected>Automática</option>
+          <option value="1">Ultra</option>
+          <option value="0.75">Alta</option>
+          <option value="0.5">Média</option>
+          <option value="0.35">Baixa</option>
+        </select></label>
+      <label class="toggle"><input type="checkbox" id="autorotate" checked /><span></span>Girar sozinho</label>
+      <div class="buttons">
+        <button id="cinema">🎥 Modo cinema <kbd>C</kbd></button>
+        <button id="shot">📸 Foto <kbd>P</kbd></button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="learn ui" id="learn">
+    <button class="learn-toggle" id="learn-toggle">🔭 O que estou vendo?</button>
+    <div class="learn-body" id="learn-body" hidden>
+      <div class="card">
+        <h3>⚫ Sombra e horizonte de eventos</h3>
+        <p>O círculo preto é a <b>sombra</b> do buraco negro. Ela é cerca de 2,6× maior que o horizonte de eventos, porque a luz que passa perto demais também é engolida.</p>
+      </div>
+      <div class="card">
+        <h3>🌀 O disco "dobrado"</h3>
+        <p>O disco é plano, mas a gravidade curva a luz da parte de trás por cima e por baixo da sombra. Você vê o verso do disco sem sair do lugar. Desligue a <b>lente gravitacional</b> para comparar.</p>
+      </div>
+      <div class="card">
+        <h3>💍 Anel de fótons</h3>
+        <p>A linha fina e brilhante colada na sombra é luz que deu uma ou mais voltas ao redor do buraco antes de chegar até você.</p>
+      </div>
+      <div class="card">
+        <h3>🚀 Efeito Doppler relativístico</h3>
+        <p>O gás perto da borda interna orbita a ~50% da velocidade da luz. O lado que vem na sua direção fica mais azul e brilhante, e o que se afasta fica vermelho e apagado. Aumente o <b>desvio Doppler</b> para ver.</p>
+      </div>
+      <div class="card calc">
+        <h3>📐 E se tivesse a massa de…</h3>
+        <select id="mass">
+          <option value="5.972e24">🌍 Terra</option>
+          <option value="1.989e30" selected>☀️ Sol</option>
+          <option value="8.54e36">⭐ Sagitário A* (centro da Via Láctea)</option>
+          <option value="1.29e40">🌌 M87* (primeira foto de um buraco negro)</option>
+        </select>
+        <p id="mass-out"></p>
+      </div>
+      <p class="tiny">Física: geodésicas nulas de Schwarzschild integradas por pixel (Verlet, passo adaptativo), disco fino de Shakura–Sunyaev, corpo negro, Doppler e desvio gravitacional para o vermelho.</p>
+    </div>
+  </section>
+
+  <div class="error" id="error" hidden></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
